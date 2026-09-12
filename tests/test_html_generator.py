@@ -16,6 +16,7 @@ class HtmlGeneratorTest(unittest.TestCase):
         template = (
             "<title>${title}</title>\n"
             "${head.tags}\n"
+            "${head.styles}\n"
             "            ${article.header}\n"
             "                ${article.content}\n"
             "${jss}\n"
@@ -38,6 +39,14 @@ class HtmlGeneratorTest(unittest.TestCase):
         self.assertIn("&lt;제목&gt;", html)
         self.assertIn("요약 &quot;내용&quot;", html)
         self.assertIn("/tags.html?tag=C%2B%2B+%26+Python", html)
+        self.assertIn(
+            '<time datetime="2026-09-07">2026년 09월 07일</time>',
+            html,
+        )
+        self.assertIn(
+            '<link rel="stylesheet" type="text/css" href="/assets/css/article.css">',
+            html,
+        )
         self.assertIn("<p>본문</p>", html)
         self.assertNotIn("${", html)
 

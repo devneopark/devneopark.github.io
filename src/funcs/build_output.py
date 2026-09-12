@@ -70,9 +70,10 @@ def write_post_pages(paths: BuildPaths, template: str, posts: list[Post]) -> Non
         html_generator.generate_post(
             paths.dist_posts_dir / f"{post.seq}.html",
             template,
-            converter.convert(post.body),
-            post,
-        )
+        converter.convert(post.body),
+        post,
+        "/assets/css/article.css",
+    )
 
 
 def write_static_pages(paths: BuildPaths, template: str) -> None:
@@ -82,6 +83,7 @@ def write_static_pages(paths: BuildPaths, template: str) -> None:
         "",
         "Posts",
         "/assets/js/posts.mjs",
+        "/assets/css/posts.css",
     )
     html_generator.generate_static(
         paths.dist_dir / "posts.html",
@@ -89,6 +91,7 @@ def write_static_pages(paths: BuildPaths, template: str) -> None:
         "",
         "Posts",
         "/assets/js/posts.mjs",
+        "/assets/css/posts.css",
     )
     html_generator.generate_static(
         paths.dist_dir / "tags.html",
@@ -96,4 +99,5 @@ def write_static_pages(paths: BuildPaths, template: str) -> None:
         "",
         "Tags",
         "/assets/js/tags.posts.mjs",
+        "/assets/css/tags.css",
     )

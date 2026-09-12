@@ -1,0 +1,41 @@
+/* article markdown */
+
+main article figure#article-body-wrapper > div#article-body-content-wrapper {
+  > p {
+    margin: 1rem 0;
+  }
+
+  > ul,
+  > ol {
+    margin: 1rem 0;
+    padding-left: clamp(1rem, 2vw, 1.2rem);
+  }
+
+  > ul li,
+  > ol li {
+    list-style-position: outside;
+    margin: 0.35rem 0;
+    padding-left: clamp(0.1rem, 0.5vw, 0.2rem);
+  }
+
+  > ul li > ul,
+  > ul li > ol,
+  > ol li > ul,
+  > ol li > ol {
+    margin: 0.35rem 0;
+    padding-left: clamp(0.85rem, 1.8vw, 1rem);
+  }
+
+  > blockquote {
+    margin: 1.5rem 0;
+
+    p {
+      margin: 1rem 0;
+    }
+  }
+
+  > pre,
+  > hr {
+    margin-bottom: 1rem;
+  }
+}

@@ -34,11 +34,19 @@ def _replace_template(template: str, **values: str) -> str:
     return template
 
 
+def _render_stylesheet(css_path: str) -> str:
+    if not css_path:
+        return ""
+    safe_path = escape(css_path, quote=True)
+    return f'<link rel="stylesheet" type="text/css" href="{safe_path}">'
+
+
 def generate_post(
     html_path: str | Path,
     html_template: str,
     body_html: str,
     post: Post,
+    css_path: str = "/assets/css/article.css",
 ) -> None:
     safe_title = escape(post.title)
     safe_summary = escape(post.summary, quote=True)
@@ -60,6 +68,7 @@ def generate_post(
         **{
             "${title}": safe_title,
             "${head.tags}": head_tags,
+            "${head.styles}": _render_stylesheet(css_path),
             "${jss}": "",
             "            ${article.header}": article_header,
             "                ${article.content}": body_html,
@@ -74,11 +83,13 @@ def generate_static(
     body_html: str,
     title: str,
     js_path: str = "",
+    css_path: str = "",
 ) -> None:
     html = _replace_template(
         html_template,
         **{
             "${head.tags}": "",
+            "${head.styles}": _render_stylesheet(css_path),
             "${title}": escape(title),
             "${jss}": (
                 f"<script type='module' src='{escape(js_path, quote=True)}'></script>"
