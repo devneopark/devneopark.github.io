@@ -1,10 +1,19 @@
 from __future__ import annotations
 
+from datetime import date
 from html import escape
 from pathlib import Path
 from urllib.parse import urlencode
 
 from funcs.parser import Post
+
+
+def _format_posted_at(posted_at: str) -> str:
+    try:
+        parsed = date.fromisoformat(posted_at)
+    except ValueError:
+        return posted_at
+    return parsed.strftime("%Y년 %m월 %d일")
 
 
 def _render_tags(tags: tuple[str, ...]) -> str:
@@ -34,6 +43,7 @@ def generate_post(
     safe_title = escape(post.title)
     safe_summary = escape(post.summary, quote=True)
     safe_posted_at = escape(post.posted_at, quote=True)
+    formatted_posted_at = escape(_format_posted_at(post.posted_at))
     head_tags = (
         f'<meta name="date" content="{safe_posted_at}">\n'
         f'    <meta name="keywords" content="{safe_title}">\n'
@@ -43,7 +53,7 @@ def generate_post(
     article_header = (
         f"<h1>{safe_title}</h1>\n"
         f"{_render_tags(post.tags)}\n"
-        f"<p>{escape(post.posted_at)}</p>"
+        f'<p><time datetime="{safe_posted_at}">{formatted_posted_at}</time></p>'
     )
     html = _replace_template(
         html_template,

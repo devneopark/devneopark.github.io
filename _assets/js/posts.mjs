@@ -1,7 +1,59 @@
 const BODY_SELECTOR = 'body main article figure#article-body-wrapper div#article-body-content-wrapper'
 const ADDITIONAL_SELECTOR = 'body main section#additional-wrapper'
+const RECENT_POST_DAYS = 30
 
 const select = selector => document.querySelector(selector)
+
+const parsePostedAt = postedAt => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(postedAt)
+  if (!match) return null
+
+  const [, year, month, day] = match
+  const date = new Date(Number(year), Number(month) - 1, Number(day))
+  if (
+    date.getFullYear() !== Number(year) ||
+    date.getMonth() !== Number(month) - 1 ||
+    date.getDate() !== Number(day)
+  ) return null
+  return date
+}
+
+const dateToDayNumber = date => Date.UTC(
+  date.getFullYear(),
+  date.getMonth(),
+  date.getDate(),
+) / (24 * 60 * 60 * 1000)
+
+const formatPostedAt = postedAt => {
+  const date = parsePostedAt(postedAt)
+  if (!date) return postedAt
+
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}년 ${month}월 ${day}일`
+}
+
+const getRelativePostedAt = postedAt => {
+  const postedDate = parsePostedAt(postedAt)
+  if (!postedDate) return ''
+
+  const now = new Date()
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const daysAgo = dateToDayNumber(today) - dateToDayNumber(postedDate)
+  if (daysAgo < 0 || daysAgo > RECENT_POST_DAYS) return ''
+  return daysAgo === 0 ? '오늘' : `${daysAgo}일 전`
+}
+
+const makePostDate = postedAt => {
+  const relativePostedAt = getRelativePostedAt(postedAt)
+  const relativeLabel = relativePostedAt
+    ? ` <span aria-hidden="true">·</span> ${relativePostedAt}`
+    : ''
+  return `<p class="post-date">
+      <time datetime="${postedAt}">${formatPostedAt(postedAt)}</time>${relativeLabel}
+    </p>`
+}
 
 const getPageNumber = () => {
   const param = new URLSearchParams(location.search).get('page')
@@ -24,6 +76,7 @@ const makePostItem = post => `
   <a class="post" href="/posts/${post.seq}.html" id="post-item">
     <h3>${post.title}</h3>
     <p>${post.summary}</p>
+    ${makePostDate(post.posted_at)}
   </a>
 </li>`
 
